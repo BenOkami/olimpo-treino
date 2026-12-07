@@ -1,10 +1,10 @@
 // Biblioteca de exercícios: busca, filtros, detalhes, recordes, observações e exercícios personalizados.
 import { S, setKV } from '../store.js';
 import { fmtDate, fmtNum, fmtInt, esc, toast } from '../util.js';
-import { allExercises, findExercise, GROUPS, EQUIPMENT, LEVEL_NAME, newCustomId, videoUrl } from '../exercises.js';
+import { allExercises, findExercise, GROUPS, EQUIPMENT, LEVEL_NAME, newCustomId, videoUrl, photosFor } from '../exercises.js';
 import { personalRecords, exerciseHistory } from '../analysis.js';
 import { lineChart } from '../charts.js';
-import { $, $$, chips, bindChips, chipVal, field, sheet } from '../ui.js';
+import { $, $$, chips, bindChips, chipVal, field, sheet, exPhoto } from '../ui.js';
 
 let q = '', group = '', equip = '';
 
@@ -18,7 +18,7 @@ function listHTML(pick) {
   const list = allExercises().filter(matches);
   if (!list.length) return '<p class="muted">Nenhum exercício encontrado.</p>';
   return list.map(e => `<button class="lib-item" data-ex="${esc(e.name)}">
-    <span class="lib-ico">${esc(e.group.slice(0, 2))}</span>
+    ${photosFor(e.name) ? `<img class="lib-thumb" src="${photosFor(e.name)[0]}" alt="" loading="lazy" decoding="async">` : `<span class="lib-ico">${esc(e.group.slice(0, 2))}</span>`}
     <span class="grow"><b>${esc(e.name)}</b><small>${esc(e.group)} · ${esc(e.equipment)}${e.builtin ? '' : ' · personalizado'}</small></span>
     <span class="muted">${pick ? '+' : '›'}</span></button>`).join('');
 }
@@ -58,6 +58,10 @@ export function openDetail(name, onChange) {
   const u = pr?.unit === 's' ? 's' : '';
   const w = sheet(`
     <div class="row"><h2 class="grow">${esc(e.name)}</h2><button class="icon-btn" data-close aria-label="Fechar">✕</button></div>
+    ${photosFor(e.name) ? `${exPhoto(photosFor(e.name), { size: 'lg', label: e.name })}
+      <div class="photo-pair"><figure><img src="${photosFor(e.name)[0]}" alt="Posição inicial"><figcaption>1 · Posição inicial</figcaption></figure>
+        <figure><img src="${photosFor(e.name)[1]}" alt="Posição final"><figcaption>2 · Posição final</figcaption></figure></div>
+      <p class="photo-credit">Fotos: Free Exercise DB (domínio público). O equipamento da sua academia pode ser um pouco diferente.</p>` : ''}
     <div class="row wrap gap small"><span class="badge today">${esc(e.group)}</span><span class="badge">${esc(e.equipment)}</span><span class="badge">${LEVEL_NAME[e.level] || ''}</span></div>
     ${e.secondary ? `<p class="small muted top">Músculos secundários: ${esc(e.secondary)}</p>` : ''}
     ${e.how ? `<h3>Execução</h3><p class="small">${esc(e.how)}</p>` : ''}

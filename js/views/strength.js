@@ -3,7 +3,8 @@ import { S, put, del, setKV } from '../store.js';
 import { todayISO, fmtDate, fmtDur, fmtNum, fmtInt, esc, num, toast, metKcal } from '../util.js';
 import { pendingItemFor } from '../schedule.js';
 import { strengthSuggestion, exerciseHistory, recoveryFlag, strengthVolume, goalRepNote, latestWeight, sessionPRs } from '../analysis.js';
-import { $, $$, chips, bindChips, chipVal, scale, field, insightList } from '../ui.js';
+import { $, $$, chips, bindChips, chipVal, scale, field, insightList, exPhoto } from '../ui.js';
+import { photosFor } from '../exercises.js';
 import { REST_ACTIVITIES } from '../defaults.js';
 import { startRest, stopRest, restSeconds } from '../resttimer.js';
 import { pickExercise, openDetail } from './library.js';
@@ -88,6 +89,7 @@ export function render(el, p) {
       <div class="row"><button class="ex-name grow" data-info="${ei}"><b>${esc(e.name)}</b><span class="small muted">${ex.sets} × ${ex.repMin === ex.repMax ? ex.repMin : `${ex.repMin}–${ex.repMax}`} ${u}${e.rest ? ` · descanso ${restLabel(e.rest)}` : ''} · ver execução</span></button>
         <button class="btn sm secondary swap" data-swap="${ei}" aria-label="Substituir exercício">↺ Substituir</button>
         <button class="icon-btn" data-rm-ex="${ei}" aria-label="Remover exercício">✕</button></div>
+      ${photosFor(e.name) ? `<div data-info="${ei}">${exPhoto(photosFor(e.name), { label: e.name })}</div>` : ''}
       ${e.replaced ? `<div class="small muted">Substituindo: ${esc(e.replaced)}</div>` : ''}
       ${last ? `<div class="small muted">Último treino (${fmtDate(last.date)}): ${last.sets.map(x => `${fmtNum(x.load || 0, 1).replace(',0', '')}×${x.reps}`).join(', ')}</div>` : ''}
       ${e.note ? `<div class="tech small">⚡ ${esc(e.note)}</div>` : ''}

@@ -99,6 +99,16 @@ const RAW = [
 
 const slug = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+// Fotos (posição inicial e final) do Free Exercise DB, domínio público (The Unlicense):
+// https://github.com/yuhonas/free-exercise-db — salvas em img/exercicios/<id>-0.jpg e -1.jpg
+const PHOTOS = new Set(["abdominal-bicicleta","abdominal-na-polia","abdominal-supra","abducao-de-quadril-na-maquina","afundo","agachamento-bulgaro","agachamento-goblet","agachamento-livre","barra-fixa","cadeira-extensora","cadeira-flexora","caminhada-do-fazendeiro","corda-naval","crossover-na-polia","crucifixo-com-halteres","crucifixo-inverso","crucifixo-na-maquina","desenvolvimento-com-barra","desenvolvimento-com-halteres","elevacao-de-pernas","elevacao-frontal","elevacao-lateral","elevacao-lateral-na-polia","elevacao-pelvica","encolhimento-com-barra","encolhimento-com-halteres","face-pull","flexao-de-braco","gluteo-na-polia-coice","hack-machine","hiperextensao-lombar","kettlebell-swing","leg-press-45","levantamento-terra","levantamento-terra-romeno-com-halteres","mergulho-no-banco","mesa-flexora","mountain-climber","panturrilha-em-pe","panturrilha-no-leg-press","panturrilha-sentado","ponte-de-gluteo","prancha","prancha-lateral","pulldown-com-corda","pullover-na-polia","puxada-frontal","remada-alta","remada-articulada-unilateral","remada-baixa","remada-cavalinho","remada-curvada-com-barra","remada-unilateral-com-halter","rosca-alternada","rosca-de-punho","rosca-direta","rosca-inclinada-com-halteres","rosca-inversa","rosca-martelo","rosca-na-polia","rosca-scott","stiff","supino-declinado","supino-inclinado-com-barra","supino-inclinado-com-halteres","supino-na-maquina","supino-reto-com-barra","supino-reto-com-halteres","triceps-frances","triceps-na-polia-barra","triceps-na-polia-corda","triceps-testa"]);
+
+/** Fotos de um exercício pelo nome: [início, fim] ou null quando não há foto. */
+export function photosFor(name) {
+  const id = slug(name || '');
+  return PHOTOS.has(id) ? [`img/exercicios/${id}-0.jpg`, `img/exercicios/${id}-1.jpg`] : null;
+}
+
 export const BUILTIN = RAW.map(([name, group, secondary, equipment, level, how, posture, errors]) => ({ id: slug(name), name, group, secondary, equipment, level, how, posture, errors, builtin: true }));
 
 export function allExercises() {

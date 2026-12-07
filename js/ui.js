@@ -77,3 +77,11 @@ export const ICONS = {
   heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>',
 };
 export const icon = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+
+/** Foto do exercício que alterna entre a posição inicial e a final (parece o movimento). */
+export function exPhoto(photos, { size = 'md', label = '' } = {}) {
+  if (!photos) return '';
+  return `<div class="ex-photo ${size}" role="img" aria-label="${esc(label ? `Execução: ${label}` : 'Execução do exercício')}">
+    <img src="${photos[0]}" alt="" loading="lazy" decoding="async"><img class="end" src="${photos[1]}" alt="" loading="lazy" decoding="async">
+    <span class="ex-photo-tag">Início → Fim</span></div>`;
+}

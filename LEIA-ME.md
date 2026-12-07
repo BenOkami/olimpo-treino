@@ -43,3 +43,7 @@ O GPS do navegador só funciona em endereço **HTTPS**. Publique a pasta `app-tr
 ## Publicar uma atualização
 
 Mude o número da versão (o mesmo nos três) em `js/version.js`, `version.json` e `sw.js`, faça commit e `git push`. O app instalado mostra o aviso **Atualizar** na próxima vez que for aberto.
+
+## Créditos
+
+Fotos dos exercícios: [Free Exercise DB](https://github.com/yuhonas/free-exercise-db), domínio público (The Unlicense). Ficam em `img/exercicios/`.
