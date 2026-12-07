@@ -5,6 +5,19 @@ import { insights, weeksBack, sumWeek, strengthVolume, exerciseNames, exerciseHi
 import { lineChart, barChart } from '../charts.js';
 import { $, stat, insightList } from '../ui.js';
 import { MEASURES, POSES } from '../defaults.js';
+import { habitSummary } from '../readiness.js';
+
+// Resumo dos hábitos da ficha nos últimos 7 dias
+export function habitsHTML(days = 7) {
+  const h = habitSummary(days);
+  if (!h.logged) return `<section class="card"><h2>Hábitos (${days} dias)</h2><p class="small muted">Use os botões de proteína, água e creatina na tela inicial para acompanhar aqui.</p></section>`;
+  return `<section class="card"><h2>Hábitos (${days} dias)</h2><div class="grid2 grid-auto">
+    ${stat('Proteína média', h.proteinAvg != null ? `${Math.round(h.proteinAvg)} g` : '–', `meta ${h.targets.protein} g · batida ${h.proteinDays}/${days} dias`)}
+    ${stat('Creatina', `${h.creatineDays}/${days} dias`)}
+    ${stat('Água média', h.waterAvg != null ? `${fmtNum(h.waterAvg, 1)} copos` : '–', `meta ${h.targets.water} · batida ${h.waterDays}/${days} dias`)}
+    ${stat('Sono médio', h.sleepAvg != null ? `${fmtNum(h.sleepAvg, 1)} h` : '–', 'ideal 7–9 h')}
+  </div></section>`;
+}
 
 let exSel = null, measureSel = 'cintura', cmpDate = null;
 
@@ -35,6 +48,7 @@ export function render(el) {
     </section>
 
     <div class="grid2"><a class="btn" href="#/relatorio">Relatório em PDF</a><a class="btn secondary" href="#/metas">Metas e conquistas</a></div>
+    ${habitsHTML(7)}
     <section class="card">
       <h2>Análise inteligente</h2>
       ${insightList(insights(today))}

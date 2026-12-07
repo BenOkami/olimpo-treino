@@ -3,6 +3,7 @@
 import { S } from './store.js';
 import { addDays, todayISO, weekStart, sum, avg, fmtNum, fmtPace, daysBetween } from './util.js';
 import { activeItemsFor, sessionFor } from './schedule.js';
+import { readiness } from './readiness.js';
 
 /* ---------- agregados ---------- */
 
@@ -115,7 +116,9 @@ export function recoveryInsights(today = todayISO()) {
   return out;
 }
 
+// Também vale quando o check-in do dia indica prontidão baixa
 export const recoveryFlag = (today = todayISO()) =>
+  readiness(today)?.level === 'low' ||
   insights(today).some(i => i.level === 'warn' && ['recuperacao', 'dor', 'carga'].includes(i.area));
 
 /* ---------- musculação ---------- */

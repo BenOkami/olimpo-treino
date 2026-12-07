@@ -5,6 +5,7 @@ import { strengthVolume, exerciseHistory, exerciseNames, weeksBack } from '../an
 import { barChart, lineChart } from '../charts.js';
 import { stat, chips, bindChips } from '../ui.js';
 import { MEASURES, POSES } from '../defaults.js';
+import { habitsHTML } from './progress.js';
 
 const PERIODS = [['7', '7 dias'], ['30', '30 dias'], ['90', '3 meses'], ['180', '6 meses'], ['365', '1 ano'], ['all', 'Tudo']];
 let period = '30';
@@ -68,6 +69,8 @@ export function render(el) {
           ${stat('Recordes pessoais', sum(str.map(s => s.prs?.length || 0)))}
         </div>
       </section>
+
+      ${habitsHTML(Math.min(period === 'all' ? 30 : +period, 30))}
 
       <section class="card">
         <h2>Frequência semanal</h2>

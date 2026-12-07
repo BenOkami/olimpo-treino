@@ -1,12 +1,12 @@
 // Service worker: deixa o app disponível offline (os dados já ficam no IndexedDB).
 // Ao publicar uma versão nova, mude VERSION aqui, em js/version.js e em version.json.
-const VERSION = '2026.12.07-2';
+const VERSION = '2026.12.07-3';
 const CACHE = 'treino-' + VERSION;
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'version.json', 'css/styles.css',
   'icons/icon.svg', 'icons/column.svg', 'icons/column-faint.svg', 'icons/laurel.svg', 'icons/icon-180.png', 'icons/icon-192.png',
   'js/app.js', 'js/version.js', 'js/updater.js', 'js/cloud.js', 'js/cloud-config.js', 'js/strava.js', 'js/db.js', 'js/store.js', 'js/util.js', 'js/defaults.js', 'js/schedule.js', 'js/analysis.js', 'js/charts.js', 'js/ui.js',
-  'js/exercises.js', 'js/resttimer.js',
+  'js/exercises.js', 'js/resttimer.js', 'js/readiness.js', 'js/views/checkin.js',
   'js/views/home.js', 'js/views/calendar.js', 'js/views/strength.js', 'js/views/runs.js', 'js/views/tracker.js',
   'js/views/progress.js', 'js/views/library.js', 'js/views/cardio.js', 'js/views/goals.js', 'js/views/report.js',
   'js/views/body.js', 'js/views/recovery.js', 'js/views/plan.js', 'js/views/profile.js',

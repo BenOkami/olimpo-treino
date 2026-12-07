@@ -6,6 +6,7 @@ import { insights, weeksBack, sumWeek, strengthVolume } from '../analysis.js';
 import { barChart } from '../charts.js';
 import { stat, badge, insightList, TYPE_COLOR, icon } from '../ui.js';
 import { GOALS, GREEK_QUOTES } from '../defaults.js';
+import { readinessCard } from './checkin.js';
 
 const firstName = n => { const f = (n || '').trim().split(/\s+/)[0] || ''; return f.charAt(0).toUpperCase() + f.slice(1).toLowerCase(); };
 // Uma frase por dia, sempre a mesma durante o dia
@@ -81,6 +82,8 @@ export function render(el) {
       <div class="small">Semana de ${fmtDate(ws)} a ${fmtDate(addDays(ws, 6))} · ${pct}%</div>
     </section>
 
+    <section class="card readiness" id="ready"></section>
+
     ${todayItem ? `<a class="card today-card" href="${actionHref(todayItem)}" style="--c:${TYPE_COLOR[todayItem.type]}">
       <div class="small muted">Hoje</div>
       <div class="row"><div class="grow"><h2>${esc(labelOf(todayItem).title)}</h2><div class="small muted">${esc(labelOf(todayItem).sub)}</div></div>
@@ -120,4 +123,5 @@ export function render(el) {
     </section>
     <a class="btn block secondary" href="#/evolucao">Ver relatório geral de evolução</a>
   `;
+  readinessCard(el.querySelector('#ready'));
 }
