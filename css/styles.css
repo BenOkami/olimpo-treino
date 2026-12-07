@@ -444,3 +444,10 @@ body {
 .ps-tag.left { left: 8px; }
 .ps-tag.right { right: 8px; }
 #ps-range { width: 100%; margin-top: 10px; accent-color: var(--primary); padding: 0; border: 0; background: none; }
+
+/* dia com mais de uma atividade */
+.week-item.combo .end { gap: 5px; }
+.week-item.combo .end .btn.sm { min-width: 92px; }
+.plan-day .extra-abs { grid-column: 2 / 4; font-size: 13px; display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.plan-day .extra-abs input { width: 18px; height: 18px; accent-color: var(--primary); }
+@media (max-width: 420px) { .plan-day .extra-abs { grid-column: 1 / -1; } }

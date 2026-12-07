@@ -9,21 +9,31 @@ const MAIN = 150, ISO = 75;
 const DROP = 'Última série: drop-set (reduza a carga uma vez e continue).';
 const TECH = 'Priorize progressão de carga e execução controlada.';
 
-// Semana da ficha: A, B, C, corrida + abdômen, cardio leve e dois dias de descanso.
-// Cada dia tem uma atividade principal (type/ref) e, opcionalmente, uma corrida no mesmo dia (run).
+// Abdômen da ficha, feito todos os dias de treino: no fim dos treinos A, B e C e como treino D na quinta e na sexta
+export const ABS_NAMES = ['Abdominal na polia', 'Elevação de pernas', 'Prancha'];
+const abs = () => [
+  ex('Abdominal na polia', 3, 15, 15, { rest: 60 }),
+  ex('Elevação de pernas', 3, 12, 12, { rest: 60 }),
+  ex('Prancha', 3, 30, 45, { unit: 's', rest: 60 }),
+];
+
+// Semana da ficha: A, B, C, corrida + abdômen, cardio leve + abdômen e dois dias de descanso.
+// Cada dia tem uma atividade principal (type/ref), uma corrida opcional no mesmo dia (run)
+// e outras atividades do mesmo dia (with), como o abdômen junto da corrida e do cardio.
+export const ABS_DAY = { type: 'strength', ref: 'D' };
 export const defaultDays = () => [
   { type: 'strength', ref: 'A' },
   { type: 'strength', ref: 'B' },
   { type: 'strength', ref: 'C' },
-  { type: 'strength', ref: 'D', run: 'A' },
-  { type: 'cardio' },
+  { type: 'run', ref: 'A', with: [{ ...ABS_DAY }] },
+  { type: 'cardio', with: [{ ...ABS_DAY }] },
   { type: 'rest' },
   { type: 'rest' },
 ];
 
 export const defaultStrength = () => ({
   A: {
-    name: 'Treino A', groups: 'Peitoral • Ombros • Tríceps',
+    name: 'Treino A', groups: 'Peitoral • Ombros • Tríceps • Abdômen',
     exercises: [
       ex('Supino inclinado com halteres', 4, 6, 10, { rest: MAIN, note: TECH }),
       ex('Supino reto com barra', 3, 8, 10, { rest: MAIN, note: TECH }),
@@ -32,10 +42,11 @@ export const defaultStrength = () => ({
       ex('Elevação lateral na polia', 4, 12, 15, { rest: ISO, note: DROP }),
       ex('Tríceps testa', 3, 8, 12, { rest: ISO }),
       ex('Tríceps na polia (corda)', 3, 12, 15, { rest: ISO }),
+      ...abs(),
     ],
   },
   B: {
-    name: 'Treino B', groups: 'Costas • Bíceps • Antebraços',
+    name: 'Treino B', groups: 'Costas • Bíceps • Antebraços • Abdômen',
     exercises: [
       ex('Puxada frontal', 4, 6, 10, { rest: MAIN, note: 'Pode trocar pela barra fixa.' }),
       ex('Remada curvada com barra', 3, 8, 10, { rest: MAIN }),
@@ -44,10 +55,11 @@ export const defaultStrength = () => ({
       ex('Rosca direta', 3, 8, 10, { rest: 90 }),
       ex('Rosca inclinada com halteres', 3, 10, 12, { rest: ISO }),
       ex('Rosca martelo', 3, 10, 12, { rest: ISO, note: 'Última série: rest-pause (pausa curta e mais algumas repetições, mantendo a execução).' }),
+      ...abs(),
     ],
   },
   C: {
-    name: 'Treino C', groups: 'Pernas completas',
+    name: 'Treino C', groups: 'Pernas completas • Abdômen',
     exercises: [
       ex('Agachamento livre', 4, 6, 10, { rest: 180, note: 'Não sacrifique a técnica para aumentar a carga.' }),
       ex('Leg press 45°', 3, 10, 12, { rest: MAIN }),
@@ -56,15 +68,12 @@ export const defaultStrength = () => ({
       ex('Stiff', 3, 8, 12, { rest: MAIN, note: 'Não sacrifique a técnica para aumentar a carga.' }),
       ex('Panturrilha em pé', 4, 12, 15, { rest: 60 }),
       ex('Panturrilha sentado', 3, 15, 20, { rest: 60, note: 'Pausa de 2 s na contração e alongamento controlado.' }),
+      ...abs(),
     ],
   },
   D: {
     name: 'Abdômen', groups: 'Abdominal na polia • Elevação de pernas • Prancha',
-    exercises: [
-      ex('Abdominal na polia', 3, 15, 15, { rest: 60 }),
-      ex('Elevação de pernas', 3, 12, 12, { rest: 60 }),
-      ex('Prancha', 3, 30, 45, { unit: 's', rest: 60 }),
-    ],
+    exercises: abs(),
   },
 });
 

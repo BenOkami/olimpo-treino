@@ -45,6 +45,23 @@ export function render(el) {
     const d = addDays(ws, i);
     const items = itemsFor(d);
     if (!items.length) return `<div class="week-item"><div class="dayname"><b>${DAY_SHORT[i]}</b><span>${fmtDate(d)}</span></div><div class="grow muted">Livre</div></div>`;
+    // Dia com mais de uma atividade (ex.: corrida + abdômen): uma linha só, com um botão para cada
+    const active = items.filter(it => !it.movedTo);
+    if (active.length > 1) {
+      const sts = active.map(it => statusOf(it, today));
+      const st = sts.every(s => s === 'done') ? 'done' : sts.includes('today') ? 'today' : sts.includes('missed') ? 'missed' : sts.some(s => s === 'done') ? 'today' : 'pending';
+      const label = it => it.type === 'strength' && S.templates.strength[it.ref]?.name === 'Abdômen' ? 'Abdômen' : CTA[it.type][0];
+      return `<div class="week-item combo ${d === today ? 'is-today' : ''}">
+        <div class="dayname"><b>${DAY_SHORT[i]}</b><span>${fmtDate(d)}</span></div>
+        <i class="bar" style="background:linear-gradient(${active.map(it => TYPE_COLOR[it.type]).join(', ')})"></i>
+        <div class="grow"><b class="god">${active.map(it => esc(labelOf(it).title)).join(' + ')}</b>
+          <div class="small muted">${active.map(it => esc(labelOf(it).sub)).filter(Boolean).join(' · ')}</div></div>
+        <div class="end">${badge(sts.every(s => s === 'done') ? 'done' : sts.some(s => s === 'done') ? 'today' : st, sts.some(s => s === 'done') && !sts.every(s => s === 'done') ? `${sts.filter(s => s === 'done').length}/${sts.length} feito` : undefined)}
+          ${active.map(it => statusOf(it, today) === 'done'
+            ? `<a class="btn sm secondary" href="${actionHref(it)}">✓ ${label(it)}</a>`
+            : `<a class="btn sm ${CTA[it.type][1]}" href="${actionHref(it)}">${label(it)}</a>`).join('')}</div>
+      </div>`;
+    }
     return items.map(it => {
       const st = statusOf(it, today), lb = labelOf(it);
       const note = it.movedTo ? `Remarcado para ${fmtDate(it.movedTo)}` : it.movedFrom ? `Remarcado de ${fmtDate(it.movedFrom)}` : esc(lb.sub);

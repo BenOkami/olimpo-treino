@@ -37,6 +37,27 @@ export async function load() {
   await migrate(kv);
   await renameGods();
   await applyHypertrophyPlan(!!kv.templates);
+  await applyAbsEveryDay(!!kv.templates);
+}
+
+// Abdômen todo dia (dez/2026): exercícios de abdômen no fim dos treinos A, B e C,
+// e corrida + abdômen (qui) e cardio + abdômen (sex) no mesmo dia. Vale a partir desta semana.
+async function applyAbsEveryDay(existingInstall) {
+  if ((S.migration || 0) >= 5) return;
+  if (existingInstall) {
+    const t = structuredClone(S.templates);
+    const absEx = defaultStrength().D.exercises;
+    for (const k of ['A', 'B', 'C']) {
+      const tpl = t.strength[k];
+      if (!tpl) continue;
+      const have = new Set(tpl.exercises.map(e => e.name));
+      tpl.exercises.push(...absEx.filter(e => !have.has(e.name)).map(e => ({ ...e, id: `${e.id}-${k}` })));
+      if (!/abd[oô]men/i.test(tpl.groups || '')) tpl.groups = `${tpl.groups ? `${tpl.groups} • ` : ''}Abdômen`;
+    }
+    await setKV('templates', t);
+    await savePlan(defaultDays());
+  }
+  await setKV('migration', 5, { silent: true });
 }
 
 // Ficha de hipertrofia (dez/2026): A, B, C, corrida + abdômen, cardio leve e 2 dias de descanso.

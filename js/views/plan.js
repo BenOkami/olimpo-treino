@@ -30,6 +30,7 @@ export function render(el) {
           </select>
           ${d.type === 'strength' || d.type === 'run' ? `<select data-ref="${i}">${refOptions(d.type).map(([k, l]) => `<option value="${k}" ${d.ref === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>` : '<span></span>'}
           ${d.type !== 'run' ? `<select class="extra-run" data-run="${i}" aria-label="Corrida no mesmo dia"><option value="">Sem corrida extra</option>${refOptions('run').map(([k, l]) => `<option value="${k}" ${d.run === k ? 'selected' : ''}>+ Corrida ${esc(l)}</option>`).join('')}</select>` : ''}
+          ${d.type !== 'strength' && tpl.strength.D ? `<label class="extra-abs"><input type="checkbox" data-abs="${i}" ${(d.with || []).some(w => w.type === 'strength') ? 'checked' : ''}> + ${esc(tpl.strength.D.name)} no mesmo dia</label>` : ''}
           <div class="updown"><button class="icon-btn" data-up="${i}" aria-label="Subir">↑</button><button class="icon-btn" data-down="${i}" aria-label="Descer">↓</button></div>
         </div>`).join('')}
         <div class="small muted top">${days.filter(d => d.type === 'strength').length} dias de musculação · ${days.filter(d => d.type === 'run' || d.run).length} de corrida · ${days.filter(d => d.type === 'cardio').length} de cardio · ${days.filter(d => d.type === 'rest').length} de recuperação</div>
@@ -108,11 +109,18 @@ export function render(el) {
     $$('[data-type]', el).forEach(s => s.onchange = () => {
       const i = +s.dataset.type, type = s.value;
       const keepRun = type !== 'run' && days[i].run ? { run: days[i].run } : {};
-      days[i] = type === 'rest' || type === 'cardio' ? { type, ...keepRun } : { type, ref: refOptions(type)[0][0], ...keepRun };
+      const keepWith = type !== 'strength' && days[i].with?.length ? { with: days[i].with } : {};
+      days[i] = type === 'rest' || type === 'cardio' ? { type, ...keepRun, ...keepWith } : { type, ref: refOptions(type)[0][0], ...keepRun, ...keepWith };
       readTemplates(); draw();
     });
     $$('[data-ref]', el).forEach(s => s.onchange = () => { days[+s.dataset.ref].ref = s.value; });
     $$('[data-run]', el).forEach(s => s.onchange = () => { const d = days[+s.dataset.run]; if (s.value) d.run = s.value; else delete d.run; readTemplates(); draw(); });
+    $$('[data-abs]', el).forEach(c => c.onchange = () => {
+      const d = days[+c.dataset.abs];
+      const others = (d.with || []).filter(w => w.type !== 'strength');
+      if (c.checked) d.with = [...others, { type: 'strength', ref: 'D' }]; else if (others.length) d.with = others; else delete d.with;
+      readTemplates(); draw();
+    });
     const swap = (i, j) => { if (j < 0 || j > 6) return; [days[i], days[j]] = [days[j], days[i]]; readTemplates(); draw(); };
     $$('[data-up]', el).forEach(b => b.onclick = () => swap(+b.dataset.up, +b.dataset.up - 1));
     $$('[data-down]', el).forEach(b => b.onclick = () => swap(+b.dataset.down, +b.dataset.down + 1));

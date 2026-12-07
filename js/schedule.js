@@ -9,8 +9,12 @@ export function planDaysFor(iso) {
   return days;
 }
 
-// Um dia do plano pode ter o treino principal e uma corrida extra (day.run)
-export const dayItems = day => !day ? [] : [{ type: day.type, ref: day.ref }, ...(day.run && day.type !== 'run' ? [{ type: 'run', ref: day.run }] : [])];
+// Um dia do plano: atividade principal, corrida extra opcional (day.run) e outras atividades do mesmo dia (day.with)
+export const dayItems = day => !day ? [] : [
+  { type: day.type, ref: day.ref },
+  ...(day.run && day.type !== 'run' ? [{ type: 'run', ref: day.run }] : []),
+  ...(day.with || []).filter(w => w.type !== day.type).map(w => ({ type: w.type, ref: w.ref })),
+];
 
 // Remarcações antigas não guardavam o tipo de forma separada; o tipo do item identifica qual atividade do dia foi movida
 const movedOut = (iso, type) => S.reschedules.find(r => r.from === iso && r.item.type === type);
