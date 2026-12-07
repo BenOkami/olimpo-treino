@@ -110,7 +110,7 @@ function dayDetail(d, today) {
     return `<div class="plan-row" style="--c:${TYPE_COLOR[it.type]}">
       <div class="row"><div class="grow"><b>${esc(lb.title)}</b><div class="small muted">${note}</div></div>${badge(st)}</div>
       <div class="row wrap gap">
-        ${st !== 'done' && !it.movedTo ? `<a class="btn sm ${it.type}" href="${actionHref(it)}">${it.type === 'run' ? 'Correr' : it.type === 'rest' ? 'Registrar' : 'Treinar'}</a>` : ''}
+        ${st !== 'done' && !it.movedTo ? `<a class="btn sm ${it.type}" href="${actionHref(it)}">${it.type === 'run' ? 'Correr' : it.type === 'rest' ? 'Registrar' : it.type === 'cardio' ? 'Fazer cardio' : 'Treinar'}</a>` : ''}
         ${canMove ? `<button class="btn sm secondary" data-move="${idx}">Remarcar</button>` : ''}
         ${it.rid && st !== 'done' ? `<button class="btn sm secondary" data-undo="${idx}">Desfazer remarcação</button>` : ''}
       </div></div>`;

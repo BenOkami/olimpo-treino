@@ -11,7 +11,7 @@ const firstName = n => { const f = (n || '').trim().split(/\s+/)[0] || ''; retur
 // Uma frase por dia, sempre a mesma durante o dia
 const quoteOfDay = () => GREEK_QUOTES[Math.floor(Date.now() / 86400000) % GREEK_QUOTES.length];
 
-const CTA = { strength: ['Treinar', 'strength'], run: ['Correr', 'run'], rest: ['Registrar', 'rest'] };
+const CTA = { strength: ['Treinar', 'strength'], run: ['Correr', 'run'], cardio: ['Fazer', 'cardio'], rest: ['Registrar', 'rest'] };
 
 function ring(done, total, color) {
   const r = 34, c = 2 * Math.PI * r, f = total ? Math.min(1, done / total) : 0;

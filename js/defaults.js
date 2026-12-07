@@ -1,95 +1,109 @@
 // Programação e listas padrão. Tudo aqui é editável pelo usuário depois.
 import { todayISO, uid } from './util.js';
 
-const ex = (name, sets, repMin, repMax, unit) => ({ id: uid(), name, sets, repMin, repMax, ...(unit ? { unit } : {}) });
+// extra: 's' (série em segundos) ou { unit, rest (segundos de descanso), note (técnica) }
+const ex = (name, sets, repMin, repMax, extra = {}) => ({ id: uid(), name, sets, repMin, repMax, ...(typeof extra === 'string' ? { unit: extra } : extra) });
 
-// Semana padrão: 5 dias de musculação, corrida extra em 2 dias (terça e quinta, dias de membros superiores).
-// Cada dia tem um treino principal (type/ref) e, opcionalmente, uma corrida no mesmo dia (run).
+// Descansos da ficha: exercícios principais 2–3 min, isoladores 60–90 s
+const MAIN = 150, ISO = 75;
+const DROP = 'Última série: drop-set (reduza a carga uma vez e continue).';
+const TECH = 'Priorize progressão de carga e execução controlada.';
+
+// Semana da ficha: A, B, C, corrida + abdômen, cardio leve e dois dias de descanso.
+// Cada dia tem uma atividade principal (type/ref) e, opcionalmente, uma corrida no mesmo dia (run).
 export const defaultDays = () => [
   { type: 'strength', ref: 'A' },
-  { type: 'strength', ref: 'B', run: 'B' },
+  { type: 'strength', ref: 'B' },
   { type: 'strength', ref: 'C' },
   { type: 'strength', ref: 'D', run: 'A' },
-  { type: 'strength', ref: 'E' },
+  { type: 'cardio' },
   { type: 'rest' },
   { type: 'rest' },
 ];
 
 export const defaultStrength = () => ({
   A: {
-    name: 'Treino A', groups: 'Peito • Tríceps',
+    name: 'Treino A', groups: 'Peitoral • Ombros • Tríceps',
     exercises: [
-      ex('Supino reto com barra', 4, 8, 12),
-      ex('Supino inclinado com halteres', 3, 8, 12),
-      ex('Crucifixo na máquina', 3, 10, 15),
-      ex('Crossover na polia', 3, 12, 15),
-      ex('Tríceps na polia (corda)', 3, 10, 15),
-      ex('Tríceps francês', 3, 10, 12),
-      ex('Tríceps testa', 3, 10, 12),
+      ex('Supino inclinado com halteres', 4, 6, 10, { rest: MAIN, note: TECH }),
+      ex('Supino reto com barra', 3, 8, 10, { rest: MAIN, note: TECH }),
+      ex('Crossover na polia', 3, 12, 15, { rest: ISO, note: DROP }),
+      ex('Desenvolvimento com halteres', 3, 8, 10, { rest: MAIN }),
+      ex('Elevação lateral na polia', 4, 12, 15, { rest: ISO, note: DROP }),
+      ex('Tríceps testa', 3, 8, 12, { rest: ISO }),
+      ex('Tríceps na polia (corda)', 3, 12, 15, { rest: ISO }),
     ],
   },
   B: {
-    name: 'Treino B', groups: 'Costas • Bíceps',
+    name: 'Treino B', groups: 'Costas • Bíceps • Antebraços',
     exercises: [
-      ex('Puxada frontal', 4, 8, 12),
-      ex('Remada curvada com barra', 3, 8, 12),
-      ex('Remada baixa', 3, 10, 12),
-      ex('Remada unilateral com halter', 3, 10, 12),
-      ex('Rosca direta', 3, 8, 12),
-      ex('Rosca martelo', 3, 10, 12),
-      ex('Rosca Scott', 3, 10, 12),
+      ex('Puxada frontal', 4, 6, 10, { rest: MAIN, note: 'Pode trocar pela barra fixa.' }),
+      ex('Remada curvada com barra', 3, 8, 10, { rest: MAIN }),
+      ex('Remada articulada unilateral', 3, 10, 12, { rest: 90 }),
+      ex('Pullover na polia', 3, 12, 15, { rest: ISO, note: DROP }),
+      ex('Rosca direta', 3, 8, 10, { rest: 90 }),
+      ex('Rosca inclinada com halteres', 3, 10, 12, { rest: ISO }),
+      ex('Rosca martelo', 3, 10, 12, { rest: ISO, note: 'Última série: rest-pause (pausa curta e mais algumas repetições, mantendo a execução).' }),
     ],
   },
   C: {
-    name: 'Treino C', groups: 'Quadríceps • Panturrilhas',
+    name: 'Treino C', groups: 'Pernas completas',
     exercises: [
-      ex('Agachamento livre', 4, 8, 12),
-      ex('Leg press 45°', 4, 10, 12),
-      ex('Cadeira extensora', 3, 12, 15),
-      ex('Afundo', 3, 10, 12),
-      ex('Panturrilha em pé', 4, 12, 20),
-      ex('Panturrilha sentado', 3, 15, 20),
+      ex('Agachamento livre', 4, 6, 10, { rest: 180, note: 'Não sacrifique a técnica para aumentar a carga.' }),
+      ex('Leg press 45°', 3, 10, 12, { rest: MAIN }),
+      ex('Cadeira extensora', 3, 12, 15, { rest: ISO, note: DROP }),
+      ex('Mesa flexora', 4, 10, 12, { rest: ISO }),
+      ex('Stiff', 3, 8, 12, { rest: MAIN, note: 'Não sacrifique a técnica para aumentar a carga.' }),
+      ex('Panturrilha em pé', 4, 12, 15, { rest: 60 }),
+      ex('Panturrilha sentado', 3, 15, 20, { rest: 60, note: 'Pausa de 2 s na contração e alongamento controlado.' }),
     ],
   },
   D: {
-    name: 'Treino D', groups: 'Ombros • Trapézio • Abdômen',
+    name: 'Abdômen', groups: 'Abdominal na polia • Elevação de pernas • Prancha',
     exercises: [
-      ex('Desenvolvimento com halteres', 4, 8, 12),
-      ex('Elevação lateral', 4, 12, 15),
-      ex('Elevação frontal', 3, 10, 12),
-      ex('Crucifixo inverso', 3, 12, 15),
-      ex('Encolhimento com halteres', 4, 12, 15),
-      ex('Abdominal na polia', 3, 12, 15),
-      ex('Prancha', 3, 30, 60, 's'),
-    ],
-  },
-  E: {
-    name: 'Treino E', groups: 'Posterior • Glúteos • Abdômen',
-    exercises: [
-      ex('Stiff', 4, 8, 12),
-      ex('Mesa flexora', 3, 10, 15),
-      ex('Cadeira flexora', 3, 10, 15),
-      ex('Elevação pélvica', 4, 10, 12),
-      ex('Abdução de quadril na máquina', 3, 15, 20),
-      ex('Glúteo na polia (coice)', 3, 12, 15),
-      ex('Elevação de pernas', 3, 12, 15),
+      ex('Abdominal na polia', 3, 15, 15, { rest: 60 }),
+      ex('Elevação de pernas', 3, 12, 12, { rest: 60 }),
+      ex('Prancha', 3, 30, 45, { unit: 's', rest: 60 }),
     ],
   },
 });
 
 export const RUN_NAMES = {
-  A: { name: 'Corrida A – Resistência', short: 'Resistência', goals: 'Resistência, tempo e distância' },
+  A: { name: 'Corrida A – Resistência', short: 'Resistência', goals: '25–35 min em ritmo moderado' },
   B: { name: 'Corrida B – Velocidade', short: 'Velocidade', goals: 'Velocidade, ritmo e tiros' },
 };
 export const REST_NAME = { name: 'Recuperação', sub: 'Descanso, caminhada leve ou mobilidade' };
+export const defaultCardio = () => ({ name: 'Cardio leve', goals: 'Bicicleta ou esteira · 30–40 min, intensidade leve a moderada', targetMin: 35 });
 
 export const defaultTemplates = () => ({
   strength: defaultStrength(),
   run: {
-    A: { ...RUN_NAMES.A, targetMin: 25, targetKm: 3 },
+    A: { ...RUN_NAMES.A, targetMin: 30, targetKm: 4 },
     B: { ...RUN_NAMES.B, warmupMin: 10, intervals: 6, workSec: 60, recSec: 90, cooldownMin: 5, targetPaceSec: null },
   },
+  cardio: defaultCardio(),
 });
+
+// Orientações da ficha, exibidas no Plano semanal
+export const FICHA_GUIDE = {
+  intensity: [
+    ['Exercícios principais', '2–3 min de descanso'],
+    ['Exercícios isoladores', '60–90 s de descanso'],
+    ['Séries de aquecimento', '1–3, conforme o exercício'],
+    ['Falha muscular', 'De preferência só nas últimas séries dos isoladores'],
+    ['Esforço nos principais', 'Deixe 1–2 repetições em reserva (RIR)'],
+    ['Progressão', 'Aumente repetições até o topo da faixa; depois suba a carga e volte ao início da faixa'],
+  ],
+  progression: ['Semana 1: 30 kg × 8', 'Semana 2: 30 kg × 9', 'Semana 3: 30 kg × 10', 'Semana 4: aumente a carga e volte para 8 repetições'],
+  recommendations: [
+    ['Proteína', 'Cerca de 1,6–2,2 g por kg de peso corporal ao dia'],
+    ['Sono', '7–9 horas por noite'],
+    ['Creatina', '3–5 g por dia, todos os dias'],
+    ['Alimentação', 'Calorias suficientes para sustentar o ganho de massa'],
+    ['Recuperação', 'Com fadiga persistente e queda de desempenho, reduza o volume ou faça uma semana de descarga'],
+  ],
+  rotation: 'Para equilibrar os grupos musculares a longo prazo, você pode alternar a ordem dos treinos de uma semana para a outra (por exemplo, começar pelo C).',
+};
 
 // Frases da Grécia Antiga exibidas na tela inicial
 export const GREEK_QUOTES = [

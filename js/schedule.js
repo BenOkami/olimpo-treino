@@ -1,7 +1,7 @@
 // Calendário: o que está planejado em cada data, remarcações e status de conclusão.
 import { S, put, del } from './store.js';
 import { dowIdx, addDays, todayISO } from './util.js';
-import { REST_NAME } from './defaults.js';
+import { REST_NAME, defaultCardio } from './defaults.js';
 
 export function planDaysFor(iso) {
   let days = S.planHistory[0].days;
@@ -65,6 +65,10 @@ export function labelOf(item) {
     const t = S.templates.run[item.ref];
     return { title: t?.name || `Corrida ${item.ref}`, sub: t?.goals || '' };
   }
+  if (item.type === 'cardio') {
+    const t = S.templates.cardio || defaultCardio();
+    return { title: t.name, sub: t.goals };
+  }
   return { title: REST_NAME.name, sub: REST_NAME.sub };
 }
 
@@ -72,6 +76,7 @@ export function actionHref(item) {
   const s = sessionFor(item);
   if (item.type === 'strength') return s ? `#/treino?id=${s.id}` : `#/treino?ref=${item.ref}&plan=${item.origin}&date=${item.date}`;
   if (item.type === 'run') return s ? `#/corrida/${s.id}` : `#/correr?tipo=${item.ref}&plan=${item.origin}`;
+  if (item.type === 'cardio') return s ? `#/cardio?id=${s.id}` : `#/cardio?plan=${item.origin}&data=${item.date}`;
   return s ? `#/descanso?id=${s.id}` : `#/descanso?plan=${item.origin}&date=${item.date}`;
 }
 

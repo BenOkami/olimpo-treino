@@ -386,3 +386,7 @@ body {
 .strava-mark { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #fc4c02; color: #fff; font: 800 13px system-ui, sans-serif; flex: none; }
 .strava-row { display: flex; align-items: center; gap: 10px; padding: 12px 16px; }
 .strava-link { display: block; color: #fc4c02; text-align: center; text-decoration: none; font-weight: 600; }
+
+/* ficha: técnica do exercício e botão de cardio */
+.tech { background: color-mix(in srgb, var(--primary) 10%, transparent); border-left: 3px solid var(--primary); border-radius: 0 10px 10px 0; padding: 6px 10px; margin: 6px 0; }
+.btn.cardio { background: var(--cardio); color: #fff; box-shadow: none; }

@@ -1,7 +1,7 @@
 // Estado em memória com gravação imediata no IndexedDB (histórico único).
 import { db, STORES } from './db.js';
 import { uid, todayISO, weekStart } from './util.js';
-import { defaultDays, defaultTemplates, defaultProfile, defaultStrength, RUN_NAMES } from './defaults.js';
+import { defaultDays, defaultTemplates, defaultProfile, defaultStrength, defaultCardio, RUN_NAMES } from './defaults.js';
 
 export const S = {
   profile: null,
@@ -36,6 +36,23 @@ export async function load() {
   for (const s of LISTS) S[s] = (await db.all(s)).sort(byDate);
   await migrate(kv);
   await renameGods();
+  await applyHypertrophyPlan(!!kv.templates);
+}
+
+// Ficha de hipertrofia (dez/2026): A, B, C, corrida + abdômen, cardio leve e 2 dias de descanso.
+// Em quem já usava o app, troca os treinos e o plano a partir desta semana; o histórico não muda.
+// Conta como alteração do usuário para que a nuvem leve a nova ficha aos outros aparelhos.
+async function applyHypertrophyPlan(existingInstall) {
+  if ((S.migration || 0) >= 4) return;
+  if (existingInstall) {
+    const t = structuredClone(S.templates);
+    t.strength = defaultStrength();
+    t.run.A = { ...t.run.A, ...RUN_NAMES.A, targetMin: 30 };
+    t.cardio = defaultCardio();
+    await setKV('templates', t);
+    await savePlan(defaultDays());
+  }
+  await setKV('migration', 4, { silent: true });
 }
 
 // Migração única para o plano "Olimpo": 5 dias de musculação (deuses gregos) + corrida em 2 dias.

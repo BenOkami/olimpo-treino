@@ -90,6 +90,11 @@ const RAW = [
   ['Mountain climber', 'Funcional', 'Abdômen, ombros', 'Peso corporal', 1, 'Em prancha alta, alterne os joelhos em direção ao peito rapidamente.', 'Quadril baixo e estável.', 'Elevar o quadril.'],
   ['Corda naval', 'Funcional', 'Ombros, core', 'Funcional', 2, 'Faça ondas alternadas ou simultâneas com as cordas.', 'Joelhos semiflexionados, tronco estável.', 'Movimentar só os braços sem usar o corpo.'],
   ['Polichinelo', 'Funcional', 'Panturrilhas, ombros', 'Peso corporal', 1, 'Salte abrindo pernas e braços e volte.', 'Aterrissagem na ponta dos pés.', 'Travar os joelhos.'],
+  // Exercícios da ficha de hipertrofia
+  ['Elevação lateral na polia', 'Ombros', 'Trapézio', 'Polia', 2, 'De lado para a polia baixa, eleve o braço lateralmente até a linha do ombro e desça devagar.', 'Tronco firme, cotovelo levemente flexionado, ombro longe da orelha.', 'Subir acima do ombro; inclinar o tronco para ajudar.'],
+  ['Remada articulada unilateral', 'Costas', 'Bíceps, romboides', 'Máquina', 1, 'Com o peito apoiado, puxe uma alavanca de cada vez levando o cotovelo para trás.', 'Peito colado no apoio, escápula aproximando no final.', 'Girar o tronco; puxar só com o braço.'],
+  ['Pullover na polia', 'Costas', 'Tríceps (cabeça longa), core', 'Polia', 2, 'Com os braços quase estendidos, leve a barra ou corda da altura da cabeça até as coxas em arco.', 'Tronco levemente inclinado, cotovelos fixos.', 'Flexionar os cotovelos; balançar o tronco.'],
+  ['Rosca inclinada com halteres', 'Bíceps', 'Antebraço', 'Halteres', 2, 'Sentado no banco inclinado, com os braços pendurados, flexione os cotovelos e desça alongando.', 'Costas e ombros apoiados, cotovelos parados apontando para baixo.', 'Levar os cotovelos para frente; usar impulso.'],
 ];
 
 const slug = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

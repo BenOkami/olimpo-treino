@@ -4,6 +4,7 @@ import { todayISO, fmtDate, fmtDur, fmtNum, fmtInt, parseDur, num, esc, toast, m
 import { latestWeight } from '../analysis.js';
 import { $, chips, bindChips, chipVal, field } from '../ui.js';
 import { autoSend } from '../strava.js';
+import { pendingItemFor } from '../schedule.js';
 
 export const CARDIO_TYPES = [
   ['esteira', 'Esteira'], ['bike', 'Bicicleta ergométrica'], ['bike_rua', 'Bicicleta ao ar livre'], ['eliptico', 'Elíptico'],
@@ -29,7 +30,10 @@ export function render(el, p) {
   const existing = p.id ? S.sessions.find(s => s.id === p.id) : null;
   const after = p.apos ? S.sessions.find(s => s.id === p.apos) : null;
   const date = existing?.date || p.data || todayISO();
-  const c = existing ? { ...existing } : { kind: 'cardio', date, cardioType: loadLive()?.type || 'esteira', afterSessionId: after?.id || null };
+  // cardio planejado na semana (ex.: sexta) conta como atividade concluída
+  const planDate = p.plan || (after ? null : pendingItemFor('cardio', date)?.origin) || null;
+  const c = existing ? { ...existing } : { kind: 'cardio', date, planDate, cardioType: loadLive()?.type || 'esteira', afterSessionId: after?.id || null };
+  const goal = planDate && !existing ? (S.templates.cardio?.goals || '') : '';
   let live = existing ? null : loadLive();
   let tick = null;
 
@@ -43,7 +47,8 @@ export function render(el, p) {
         <a class="btn secondary block" href="#/inicio">Não fiz cardio — finalizar</a>
       </section>` : ''}
       <section class="card head-card" style="--c:var(--cardio)">
-        <h2>${existing ? 'Editar cardio' : 'Cardio'}</h2>
+        <h2>${existing ? 'Editar cardio' : planDate ? esc(S.templates.cardio?.name || 'Cardio leve') : 'Cardio'}</h2>
+        ${goal ? `<p class="small muted">${esc(goal)}</p>` : ''}
         <div class="field"><span>Atividade</span>${chips('type', CARDIO_TYPES, t)}</div>
         ${t === 'corrida' ? `<p class="small">Corridas têm uma área própria com GPS, parciais e evolução.</p>
           <div class="grid2"><a class="btn run" href="#/correr?tipo=A">Corrida A</a><a class="btn run alt" href="#/correr?tipo=B">Corrida B</a></div>` : `

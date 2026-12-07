@@ -12,6 +12,8 @@ import { autoSend } from '../strava.js';
 const DRAFT = 'draft-strength-';
 export const LIVE_KEY = 'strength-live';
 
+const restLabel = sec => sec >= 120 ? `${fmtNum(sec / 60, sec % 60 ? 1 : 0)} min` : `${sec} s`;
+
 // Tempo de treino considerando pausas
 export const workoutElapsed = s => (s.pauseStart || Date.now()) - s.startedAt - (s.pausedMs || 0);
 
@@ -83,11 +85,12 @@ export function render(el, p) {
     const u = e.unit === 's' ? 's' : 'reps';
     const note = S.exerciseNotes[e.name];
     return `<section class="card ex" data-e="${ei}">
-      <div class="row"><button class="ex-name grow" data-info="${ei}"><b>${esc(e.name)}</b><span class="small muted">${ex.sets} × ${ex.repMin}–${ex.repMax} ${u} · ver execução</span></button>
+      <div class="row"><button class="ex-name grow" data-info="${ei}"><b>${esc(e.name)}</b><span class="small muted">${ex.sets} × ${ex.repMin === ex.repMax ? ex.repMin : `${ex.repMin}–${ex.repMax}`} ${u}${e.rest ? ` · descanso ${restLabel(e.rest)}` : ''} · ver execução</span></button>
         <button class="btn sm secondary swap" data-swap="${ei}" aria-label="Substituir exercício">↺ Substituir</button>
         <button class="icon-btn" data-rm-ex="${ei}" aria-label="Remover exercício">✕</button></div>
       ${e.replaced ? `<div class="small muted">Substituindo: ${esc(e.replaced)}</div>` : ''}
       ${last ? `<div class="small muted">Último treino (${fmtDate(last.date)}): ${last.sets.map(x => `${fmtNum(x.load || 0, 1).replace(',0', '')}×${x.reps}`).join(', ')}</div>` : ''}
+      ${e.note ? `<div class="tech small">⚡ ${esc(e.note)}</div>` : ''}
       ${note ? `<div class="small muted">📝 ${esc(note)}</div>` : ''}
       ${sug ? `<div class="sugg small">${esc(sug.text)}${sug.load != null && sug.load !== +e.sets[0]?.load ? ` <button class="link" data-use="${ei}" data-load="${sug.load}">Usar ${fmtNum(sug.load, 1).replace(',0', '')} kg</button>` : ''}</div>` : ''}
       <div class="set-row head"><span>#</span><span>kg</span><span>${u}</span><span></span></div>
@@ -117,7 +120,7 @@ export function render(el, p) {
           if (x.reps == null) x.reps = num($('[data-f="reps"]', row).placeholder);
           if (x.load == null) x.load = num($('[data-f="load"]', row).placeholder) ?? 0;
           x.doneAt = Date.now();
-          if (!p.id) startRest(restSeconds(), si + 1 < e.sets.length ? `Descanso · ${e.name}` : 'Descanso · próximo exercício');
+          if (!p.id) startRest(e.rest || restSeconds(), si + 1 < e.sets.length ? `Descanso · ${e.name}` : 'Descanso · próximo exercício');
         }
         x.done = !x.done;
         saveDraft(); draw();
@@ -143,7 +146,7 @@ export function render(el, p) {
       if (!name || name === e.name) return;
       const old = e.replaced || e.name;
       const last = exerciseHistory(name).at(-1);
-      Object.assign(e, { name, replaced: old, unit: undefined });
+      Object.assign(e, { name, replaced: old, unit: undefined, note: undefined }); // mantém o descanso da ficha
       e.sets = e.sets.map(() => ({ load: last?.topLoad ?? null, reps: null, done: false }));
       saveDraft(); draw();
       toast(`${old} substituído por ${name}`);
@@ -225,7 +228,7 @@ function newSession(ref, date, planDate) {
     exercises: (tpl?.exercises || []).map(ex => {
       const sug = strengthSuggestion(ex, flag);
       return {
-        name: ex.name, unit: ex.unit, target: { sets: ex.sets, repMin: ex.repMin, repMax: ex.repMax },
+        name: ex.name, unit: ex.unit, rest: ex.rest, note: ex.note, target: { sets: ex.sets, repMin: ex.repMin, repMax: ex.repMax },
         sets: Array.from({ length: ex.sets }, () => ({ load: sug.load, reps: null, done: false })),
       };
     }),

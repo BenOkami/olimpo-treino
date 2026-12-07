@@ -4,6 +4,7 @@ import { DAY_NAMES, uid, num, esc, toast, fmtPace, parseDur } from '../util.js';
 import { runSuggestion, goalRepNote } from '../analysis.js';
 import { $, $$, field } from '../ui.js';
 import { pickExercise } from './library.js';
+import { FICHA_GUIDE } from '../defaults.js';
 
 export function render(el) {
   const days = structuredClone(currentDays());
@@ -24,14 +25,25 @@ export function render(el) {
           <select data-type="${i}">
             <option value="strength" ${d.type === 'strength' ? 'selected' : ''}>Musculação</option>
             <option value="run" ${d.type === 'run' ? 'selected' : ''}>Corrida</option>
+            <option value="cardio" ${d.type === 'cardio' ? 'selected' : ''}>Cardio</option>
             <option value="rest" ${d.type === 'rest' ? 'selected' : ''}>Recuperação</option>
           </select>
-          ${d.type !== 'rest' ? `<select data-ref="${i}">${refOptions(d.type).map(([k, l]) => `<option value="${k}" ${d.ref === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>` : '<span></span>'}
+          ${d.type === 'strength' || d.type === 'run' ? `<select data-ref="${i}">${refOptions(d.type).map(([k, l]) => `<option value="${k}" ${d.ref === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>` : '<span></span>'}
           ${d.type !== 'run' ? `<select class="extra-run" data-run="${i}" aria-label="Corrida no mesmo dia"><option value="">Sem corrida extra</option>${refOptions('run').map(([k, l]) => `<option value="${k}" ${d.run === k ? 'selected' : ''}>+ Corrida ${esc(l)}</option>`).join('')}</select>` : ''}
           <div class="updown"><button class="icon-btn" data-up="${i}" aria-label="Subir">↑</button><button class="icon-btn" data-down="${i}" aria-label="Descer">↓</button></div>
         </div>`).join('')}
-        <div class="small muted top">${days.filter(d => d.type === 'strength').length} dias de musculação · ${days.filter(d => d.type === 'run' || d.run).length} de corrida · ${days.filter(d => d.type === 'rest').length} de recuperação</div>
+        <div class="small muted top">${days.filter(d => d.type === 'strength').length} dias de musculação · ${days.filter(d => d.type === 'run' || d.run).length} de corrida · ${days.filter(d => d.type === 'cardio').length} de cardio · ${days.filter(d => d.type === 'rest').length} de recuperação</div>
         <button class="btn block top" id="save-plan">Salvar semana</button>
+      </section>
+
+      <section class="card">
+        <h2>Orientações da ficha</h2>
+        <table class="mini"><tbody>${FICHA_GUIDE.intensity.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
+        <h3>Exemplo de progressão</h3>
+        <ul class="plain small">${FICHA_GUIDE.progression.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+        <h3>Recomendações para hipertrofia</h3>
+        <table class="mini"><tbody>${FICHA_GUIDE.recommendations.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
+        <p class="small muted">${esc(FICHA_GUIDE.rotation)}</p>
       </section>
 
       <section class="card">
@@ -95,7 +107,8 @@ export function render(el) {
   function bind() {
     $$('[data-type]', el).forEach(s => s.onchange = () => {
       const i = +s.dataset.type, type = s.value;
-      days[i] = type === 'rest' ? { type, ...(days[i].run ? { run: days[i].run } : {}) } : { type, ref: refOptions(type)[0][0], ...(type !== 'run' && days[i].run ? { run: days[i].run } : {}) };
+      const keepRun = type !== 'run' && days[i].run ? { run: days[i].run } : {};
+      days[i] = type === 'rest' || type === 'cardio' ? { type, ...keepRun } : { type, ref: refOptions(type)[0][0], ...keepRun };
       readTemplates(); draw();
     });
     $$('[data-ref]', el).forEach(s => s.onchange = () => { days[+s.dataset.ref].ref = s.value; });
