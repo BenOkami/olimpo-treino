@@ -24,8 +24,8 @@ export function readinessCard(box) {
     const t = habitTargets();
     const planned = activeItemsFor(today).map(i => i.type);
     const adv = rd ? readinessAdvice(rd, planned) : null;
-    const prot = rec.proteinG || 0, water = rec.waterCups || 0;
-    const streaks = [['creatine', 'creatina'], ['protein', 'proteína'], ['water', 'água']]
+    const prot = rec.proteinG || 0, water = rec.waterCups || 0, meals = rec.meals || 0;
+    const streaks = [['creatine', 'creatina'], ['protein', 'proteína'], ['water', 'água'], ['meals', 'refeições']]
       .map(([k, l]) => [l, habitStreak(k, today)]).filter(([, n]) => n >= 2);
     box.innerHTML = `
       <div class="row ready-head">
@@ -39,6 +39,9 @@ export function readinessCard(box) {
       ${rd?.reasons.length ? `<p class="small muted">Por quê: ${esc(rd.reasons.join(' · '))}</p>` : ''}
       <button class="btn ${rd ? 'secondary' : ''} block" id="ck-open">${rd ? 'Editar check-in' : 'Fazer check-in'}</button>
       <div class="habits">
+        <div class="habit"><div class="row"><span class="grow">🍽️ Refeições <b>${meals}</b>/${t.meals}</span>
+          ${meals ? '<button class="btn sm secondary" data-meal="-1" aria-label="Tirar uma refeição">−</button>' : ''}<button class="btn sm secondary" data-meal="1">+1 refeição</button></div>
+          <div class="meal-dots">${[...Array(Math.max(t.meals, meals))].map((_, i) => `<i class="${i < meals ? 'on' : ''}"></i>`).join('')}</div></div>
         <div class="habit"><div class="row"><span class="grow">🥩 Proteína <b>${prot}</b>/${t.protein} g</span>
           <button class="btn sm secondary" data-prot="20">+20 g</button><button class="btn sm secondary" data-prot="40">+40 g</button></div>
           <div class="progress thin"><i style="width:${Math.min(100, prot / t.protein * 100)}%"></i></div></div>
@@ -57,6 +60,10 @@ export function readinessCard(box) {
     });
     $$('[data-water]', box).forEach(b => b.onclick = async () => {
       await saveDay(today, { waterCups: Math.max(0, (dayRecord(today)?.waterCups || 0) + +b.dataset.water) });
+      draw();
+    });
+    $$('[data-meal]', box).forEach(b => b.onclick = async () => {
+      await saveDay(today, { meals: Math.max(0, (dayRecord(today)?.meals || 0) + +b.dataset.meal) });
       draw();
     });
     $('#ck-crea', box).onclick = async () => { await saveDay(today, { creatine: !dayRecord(today)?.creatine }); draw(); };
@@ -105,9 +112,10 @@ function editTargets(onDone) {
     <p class="small muted">Sugestão da ficha para ${fmtNum(t.kg, 1)} kg: proteína 1,6–2,2 g por kg (${Math.round(t.kg * 1.6)}–${Math.round(t.kg * 2.2)} g) e cerca de 35 ml de água por kg.</p>
     ${field('Proteína por dia (g)', `<input type="number" inputmode="numeric" id="tg-p" value="${t.protein}">`)}
     ${field('Água por dia (copos de 250 ml)', `<input type="number" inputmode="numeric" id="tg-w" value="${t.water}">`)}
+    ${field('Refeições por dia', `<input type="number" inputmode="numeric" id="tg-m" value="${t.meals}">`)}
     <button class="btn block" id="tg-save">Salvar metas</button>`);
   $('#tg-save', w).onclick = async () => {
-    await setKV('profile', { ...S.profile, proteinTarget: num($('#tg-p', w).value) || '', waterTarget: num($('#tg-w', w).value) || '' });
+    await setKV('profile', { ...S.profile, proteinTarget: num($('#tg-p', w).value) || '', waterTarget: num($('#tg-w', w).value) || '', mealsTarget: num($('#tg-m', w).value) || '' });
     w.remove(); toast('Metas atualizadas'); onDone?.();
   };
 }

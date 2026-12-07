@@ -10,9 +10,10 @@ import { habitSummary } from '../readiness.js';
 // Resumo dos hábitos da ficha nos últimos 7 dias
 export function habitsHTML(days = 7) {
   const h = habitSummary(days);
-  if (!h.logged) return `<section class="card"><h2>Hábitos (${days} dias)</h2><p class="small muted">Use os botões de proteína, água e creatina na tela inicial para acompanhar aqui.</p></section>`;
+  if (!h.logged) return `<section class="card"><h2>Hábitos (${days} dias)</h2><p class="small muted">Use os botões de refeições, proteína, água e creatina na tela inicial para acompanhar aqui.</p></section>`;
   return `<section class="card"><h2>Hábitos (${days} dias)</h2><div class="grid2 grid-auto">
     ${stat('Proteína média', h.proteinAvg != null ? `${Math.round(h.proteinAvg)} g` : '–', `meta ${h.targets.protein} g · batida ${h.proteinDays}/${days} dias`)}
+    ${stat('Refeições por dia', h.mealsAvg != null ? fmtNum(h.mealsAvg, 1) : '–', `meta ${h.targets.meals} · batida ${h.mealsDays}/${days} dias`)}
     ${stat('Creatina', `${h.creatineDays}/${days} dias`)}
     ${stat('Água média', h.waterAvg != null ? `${fmtNum(h.waterAvg, 1)} copos` : '–', `meta ${h.targets.water} · batida ${h.waterDays}/${days} dias`)}
     ${stat('Sono médio', h.sleepAvg != null ? `${fmtNum(h.sleepAvg, 1)} h` : '–', 'ideal 7–9 h')}

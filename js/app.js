@@ -14,7 +14,6 @@ import * as library from './views/library.js';
 import * as cardio from './views/cardio.js';
 import * as goals from './views/goals.js';
 import * as report from './views/report.js';
-import * as coachView from './views/coach.js';
 import { resumeRest } from './resttimer.js';
 import { initUpdates } from './updater.js';
 import { initCloud } from './cloud.js';
@@ -44,7 +43,6 @@ const ROUTES = {
   cardio: { title: 'Cardio', tab: 'inicio', render: cardio.render },
   metas: { title: 'Metas e conquistas', tab: 'mais', render: goals.render },
   relatorio: { title: 'Minha evolução', tab: 'evolucao', render: report.render },
-  coach: { title: 'Coach', tab: 'inicio', render: coachView.render },
 };
 
 const TABS = [['inicio', 'home', 'Início'], ['corpo', 'camera', 'Fotos'], ['corridas', 'run', 'Corridas'], ['evolucao', 'chart', 'Evolução'], ['mais', 'more', 'Mais']];

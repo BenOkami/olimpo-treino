@@ -246,7 +246,6 @@ export function render(el, p) {
 export function renderMore(el) {
   const link = (href, ic, title, sub) => `<a class="list-link" href="${href}">${icon(ic)}<div class="grow"><b>${title}</b><div class="small muted">${sub}</div></div><span class="muted">›</span></a>`;
   el.innerHTML = `<section class="card">
-    ${link('#/coach', 'heart', 'Coach com IA', 'Tire dúvidas e analise sua semana e suas fotos')}
     ${link('#/calendario', 'cal', 'Calendário', 'Treinos feitos, pendentes e remarcações')}
     ${link('#/biblioteca', 'book', 'Biblioteca de exercícios', 'Execução, postura, erros comuns e recordes')}
     ${link('#/cardio', 'heart', 'Cardio', 'Esteira, bicicleta, elíptico, escada...')}

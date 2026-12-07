@@ -20,12 +20,13 @@ function bodyWeight() {
   return w || +S.profile.weightKg || 75;
 }
 
-// Metas diárias: proteína 2,0 g/kg (faixa da ficha 1,6–2,2), água 35 ml/kg em copos de 250 ml
+// Metas diárias: proteína 2,0 g/kg (faixa da ficha 1,6–2,2), água 35 ml/kg em copos de 250 ml, 5 refeições
 export function habitTargets() {
   const kg = bodyWeight();
   return {
     protein: +S.profile.proteinTarget || Math.round(kg * 2),
     water: +S.profile.waterTarget || Math.round(kg * 35 / 250),
+    meals: +S.profile.mealsTarget || 5,
     kg,
   };
 }
@@ -33,6 +34,7 @@ export function habitTargets() {
 const metOn = (r, key, t) => key === 'creatine' ? !!r?.creatine
   : key === 'protein' ? (r?.proteinG || 0) >= t.protein
     : key === 'water' ? (r?.waterCups || 0) >= t.water
+      : key === 'meals' ? (r?.meals || 0) >= t.meals
       : key === 'sleep' ? (r?.sleepHours || 0) >= 7 : false;
 
 // Dias seguidos cumprindo o hábito (conta a partir de hoje, ou de ontem se hoje ainda não foi cumprido)
@@ -52,6 +54,7 @@ export function habitSummary(days = 7, date = todayISO()) {
     proteinAvg: avgOf('proteinG'), proteinDays: recs.filter(r => metOn(r, 'protein', t)).length,
     creatineDays: recs.filter(r => r.creatine).length,
     waterAvg: avgOf('waterCups'), waterDays: recs.filter(r => metOn(r, 'water', t)).length,
+    mealsAvg: avgOf('meals'), mealsDays: recs.filter(r => metOn(r, 'meals', t)).length,
     sleepAvg: avgOf('sleepHours'), targets: t,
   };
 }

@@ -4,7 +4,20 @@ import { todayISO, fmtDate, fmtDateFull, fmtNum, num, esc, toast } from '../util
 import { $, $$, field, chips, bindChips } from '../ui.js';
 import { MEASURES, POSES } from '../defaults.js';
 
-let cmpA = null, cmpB = null, pose = 'frente';
+let cmpA = null, cmpB = null, pose = 'frente', view = 'slider';
+
+// Diferenças de peso e medidas entre os dois registros comparados
+function diffs(A, B) {
+  if (!A || !B || A.id === B.id) return '';
+  const rows = [];
+  if (A.weight && B.weight) rows.push(['Peso', A.weight, B.weight, 'kg']);
+  for (const [k, l] of MEASURES) if (A.measures?.[k] && B.measures?.[k]) rows.push([l, A.measures[k], B.measures[k], 'cm']);
+  if (!rows.length) return '';
+  return `<table class="mini top"><tbody>${rows.map(([l, a, b, u]) => {
+    const d = b - a;
+    return `<tr><td>${l}</td><td>${fmtNum(a, 1)} → ${fmtNum(b, 1)} ${u}</td><td><b>${d > 0 ? '+' : d < 0 ? '−' : ''}${fmtNum(Math.abs(d), 1)} ${u}</b></td></tr>`;
+  }).join('')}</tbody></table>`;
+}
 
 function resize(file, max = 1000) {
   return new Promise((res, rej) => {
@@ -56,10 +69,21 @@ export function render(el, p) {
           <select id="c-a">${withPhotos.map(b => `<option value="${b.id}" ${b.id === cmpA ? 'selected' : ''}>${fmtDateFull(b.date)}</option>`).join('')}</select>
           <select id="c-b">${withPhotos.map(b => `<option value="${b.id}" ${b.id === cmpB ? 'selected' : ''}>${fmtDateFull(b.date)}</option>`).join('')}</select>
         </div>
-        <div class="photo-cmp top">
+        <div class="top">${chips('view', [['slider', '↔ Deslizar'], ['side', '▥ Lado a lado']], view)}</div>
+        ${view === 'slider' && A?.photos?.[pose] && B?.photos?.[pose] ? `
+        <div class="photo-slider top" id="ps">
+          <img src="${B.photos[pose]}" alt="Depois">
+          <img class="before" src="${A.photos[pose]}" alt="Antes" style="clip-path: inset(0 50% 0 0)">
+          <i class="ps-line" style="left:50%"></i>
+          <span class="ps-tag left">Antes · ${fmtDate(A.date)}</span><span class="ps-tag right">Depois · ${fmtDate(B.date)}</span>
+        </div>
+        <input type="range" min="0" max="100" value="50" id="ps-range" aria-label="Deslize para comparar antes e depois">
+        <p class="small muted center">Arraste para comparar. Para fotos comparáveis: mesma luz, distância, posição e roupa.</p>`
+        : `<div class="photo-cmp top">
           ${[A, B].map(x => `<figure>${x?.photos?.[pose] ? `<img src="${x.photos[pose]}" alt="">` : '<div class="ph-empty">Sem foto nesta pose</div>'}
             <figcaption>${fmtDate(x?.date)}${x?.weight ? ' · ' + fmtNum(x.weight) + ' kg' : ''}</figcaption></figure>`).join('')}
-        </div>` : '<p class="muted">Adicione fotos para comparar a evolução corporal.</p>'}
+        </div>`}
+        ${diffs(A, B)}` : '<p class="muted">Adicione fotos para comparar a evolução corporal.</p>'}
     </section>
 
     <section class="card">
@@ -90,7 +114,12 @@ export function render(el, p) {
     if (!confirm('Excluir este registro (incluindo fotos)?')) return;
     await del('body', rec.id); render(el, {});
   });
-  bindChips(el, (n, v) => { pose = v; render(el, p); });
+  bindChips(el, (n, v) => { if (n === 'pose') pose = v; if (n === 'view') view = v; render(el, p); });
+  $('#ps-range', el)?.addEventListener('input', e => {
+    const v = +e.target.value, ps = $('#ps', el);
+    ps.querySelector('.before').style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+    ps.querySelector('.ps-line').style.left = `${v}%`;
+  });
   $('#c-a', el)?.addEventListener('change', e => { cmpA = e.target.value; render(el, p); });
   $('#c-b', el)?.addEventListener('change', e => { cmpB = e.target.value; render(el, p); });
 }
