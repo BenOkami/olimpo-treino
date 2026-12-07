@@ -6,6 +6,57 @@ import { GOALS, LEVELS } from '../defaults.js';
 import { APP_VERSION, checkForUpdate, forceUpdate } from '../updater.js';
 import * as cloud from '../cloud.js';
 import * as strava from '../strava.js';
+import * as reminders from '../reminders.js';
+
+const REMINDER_ROWS = [
+  ['workout', '🏛️ Treino do dia', 'Avisa o que está planejado para hoje'],
+  ['checkin', '🌅 Check-in da manhã', 'Só se você ainda não fez o check-in'],
+  ['creatine', '⚡ Creatina', 'Só se ainda não marcou que tomou'],
+  ['weigh', '⚖️ Pesagem semanal', 'Peso e medidas no dia escolhido'],
+  ['photo', '📸 Foto de evolução', 'Todo dia 1º do mês'],
+];
+const WEEKDAYS = [[0, 'Seg'], [1, 'Ter'], [2, 'Qua'], [3, 'Qui'], [4, 'Sex'], [5, 'Sáb'], [6, 'Dom']];
+
+// Seção "Lembretes": permissão de notificação, horários e teste
+function remindersCard(box) {
+  const draw = (msg = '') => {
+    if (!box.isConnected) return;
+    const logged = !!cloud.status().user, on = reminders.enabled(), p = reminders.prefs();
+    const iosBrowser = reminders.isIOS() && !reminders.isStandalone();
+    box.innerHTML = `<h2>🔔 Lembretes</h2>
+      ${!logged ? '<p class="small muted">Entre na sua conta da nuvem (acima) para ativar os lembretes.</p>'
+        : iosBrowser ? '<p class="small">No iPhone, os lembretes só funcionam com o app aberto pelo <b>ícone Olimpo na tela de início</b>. Abra por lá e volte aqui.</p>'
+          : `<p class="small muted">${on ? '✓ Ativados neste aparelho.' : 'Receba avisos no celular mesmo com o app fechado.'}</p>
+      ${REMINDER_ROWS.map(([k, label, hint]) => `<div class="rem-row">
+        <label class="rem-toggle"><input type="checkbox" data-rem="${k}" ${p[k].on ? 'checked' : ''}><span><b>${label}</b><small>${hint}</small></span></label>
+        ${k === 'weigh' ? `<select data-rem-dow aria-label="Dia da pesagem">${WEEKDAYS.map(([v, l]) => `<option value="${v}" ${p.weigh.dow === v ? 'selected' : ''}>${l}</option>`).join('')}</select>` : ''}
+        <input type="time" data-rem-time="${k}" value="${p[k].time}" aria-label="Horário">
+      </div>`).join('')}
+      <div class="row gap top">${on
+        ? '<button class="btn grow" id="rem-save">Salvar horários</button><button class="btn secondary grow" id="rem-test">Enviar teste</button>'
+        : '<button class="btn block" id="rem-on">Ativar lembretes</button>'}</div>
+      ${on ? '<button class="link small muted top" id="rem-off">Desativar lembretes neste aparelho</button>' : ''}`}
+      <p class="small muted" id="rem-msg">${esc(msg)}</p>`;
+    if (!logged || iosBrowser) return;
+    const read = () => {
+      const np = reminders.prefs();
+      box.querySelectorAll('[data-rem]').forEach(c => { np[c.dataset.rem] = { ...np[c.dataset.rem], on: c.checked }; });
+      box.querySelectorAll('[data-rem-time]').forEach(i => { np[i.dataset.remTime] = { ...np[i.dataset.remTime], time: i.value || np[i.dataset.remTime].time }; });
+      const dow = box.querySelector('[data-rem-dow]'); if (dow) np.weigh = { ...np.weigh, dow: +dow.value };
+      return np;
+    };
+    const busy = async (fn, ok) => {
+      const m = $('#rem-msg', box); m.textContent = 'Aguarde…';
+      try { await fn(); draw(ok); } catch (e) { m.textContent = e.message; }
+    };
+    $('#rem-on', box)?.addEventListener('click', () => busy(async () => { await reminders.savePrefs(read()); await reminders.enable(); }, 'Lembretes ativados! Toque em "Enviar teste" para ver como chegam.'));
+    $('#rem-save', box)?.addEventListener('click', () => busy(() => reminders.savePrefs(read()), 'Horários salvos.'));
+    $('#rem-test', box)?.addEventListener('click', () => busy(async () => { const r = await reminders.sendTest(); if (!r.ok) throw new Error('Não consegui enviar. Desative e ative de novo.'); }, 'Teste enviado — deve chegar em alguns segundos.'));
+    $('#rem-off', box)?.addEventListener('click', () => busy(() => reminders.disable(), 'Lembretes desativados neste aparelho.'));
+  };
+  draw();
+  const off = cloud.onStatus(() => { if (!box.isConnected) { off(); return; } if (!box.querySelector('[data-rem]') && !box.querySelector('#rem-on')) draw(); });
+}
 
 // Seção "Strava": conectar, preferências de envio automático e importação
 function stravaCard(box) {
@@ -129,7 +180,7 @@ export function render(el, p) {
     </section>
 
     <section class="card" id="cloud"></section>
-    ${welcome ? '' : '<section class="card" id="strava-card"></section>'}
+    ${welcome ? '' : '<section class="card" id="reminders-card"></section><section class="card" id="strava-card"></section>'}
 
     ${welcome ? '' : `<section class="card">
       <h2>Backup dos dados</h2>
@@ -149,6 +200,7 @@ export function render(el, p) {
   bindChips(el);
   cloudCard($('#cloud', el), welcome);
   if ($('#strava-card', el)) stravaCard($('#strava-card', el));
+  if ($('#reminders-card', el)) remindersCard($('#reminders-card', el));
   checkForUpdate().then(v => {
     const s = $('#p-latest', el);
     if (!s) return;
@@ -194,6 +246,7 @@ export function render(el, p) {
 export function renderMore(el) {
   const link = (href, ic, title, sub) => `<a class="list-link" href="${href}">${icon(ic)}<div class="grow"><b>${title}</b><div class="small muted">${sub}</div></div><span class="muted">›</span></a>`;
   el.innerHTML = `<section class="card">
+    ${link('#/coach', 'heart', 'Coach com IA', 'Tire dúvidas e analise sua semana e suas fotos')}
     ${link('#/calendario', 'cal', 'Calendário', 'Treinos feitos, pendentes e remarcações')}
     ${link('#/biblioteca', 'book', 'Biblioteca de exercícios', 'Execução, postura, erros comuns e recordes')}
     ${link('#/cardio', 'heart', 'Cardio', 'Esteira, bicicleta, elíptico, escada...')}

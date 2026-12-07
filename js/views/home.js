@@ -91,7 +91,7 @@ export function render(el) {
 
     <div class="quick">
       <a href="#/cardio"><span>❤</span>Cardio</a><a href="#/biblioteca"><span>📖</span>Exercícios</a>
-      <a href="#/relatorio"><span>📄</span>Relatório</a>
+      <a href="#/relatorio"><span>📄</span>Relatório</a><a href="#/coach"><span>🏛️</span>Coach</a>
     </div>
     <section class="card">
       <div class="row"><h2 class="grow">Programação da semana</h2><a class="small" href="#/calendario">Calendário</a><a class="small" href="#/plano">Editar</a></div>

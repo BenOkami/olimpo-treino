@@ -14,10 +14,12 @@ import * as library from './views/library.js';
 import * as cardio from './views/cardio.js';
 import * as goals from './views/goals.js';
 import * as report from './views/report.js';
+import * as coachView from './views/coach.js';
 import { resumeRest } from './resttimer.js';
 import { initUpdates } from './updater.js';
 import { initCloud } from './cloud.js';
 import { handleCallback } from './strava.js';
+import { refresh as refreshReminders } from './reminders.js';
 import { sheet } from './ui.js';
 import { esc } from './util.js';
 import { fmtDur } from './util.js';
@@ -42,6 +44,7 @@ const ROUTES = {
   cardio: { title: 'Cardio', tab: 'inicio', render: cardio.render },
   metas: { title: 'Metas e conquistas', tab: 'mais', render: goals.render },
   relatorio: { title: 'Minha evolução', tab: 'evolucao', render: report.render },
+  coach: { title: 'Coach', tab: 'inicio', render: coachView.render },
 };
 
 const TABS = [['inicio', 'home', 'Início'], ['corpo', 'camera', 'Fotos'], ['corridas', 'run', 'Corridas'], ['evolucao', 'chart', 'Evolução'], ['mais', 'more', 'Mais']];
@@ -99,6 +102,8 @@ async function init() {
   initUpdates();
   initCloud(onCloudData);
   stravaReturn();
+  // mantém no servidor a semana atual e os horários dos lembretes
+  setTimeout(() => refreshReminders().catch(() => {}), 4000);
 }
 
 // Volta da autorização do Strava. No iPhone ela pode abrir no Safari em vez do app instalado.

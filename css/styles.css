@@ -255,7 +255,7 @@ table.mini td:first-child { color: var(--muted); padding-right: 8px; }
 #toast.show { opacity: 1; }
 
 /* atalhos da tela inicial */
-.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
 .quick a { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 4px; text-align: center; color: var(--text); text-decoration: none; font-size: 12px; font-weight: 600; }
 .quick span { display: block; font-size: 20px; margin-bottom: 2px; }
 
@@ -420,3 +420,32 @@ body {
 .habit .btn.sm { padding: 6px 10px; }
 .habit .progress.thin { margin-top: 6px; }
 .streaks { color: var(--primary); margin: 6px 0 0; }
+
+/* lembretes */
+.rem-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.rem-row:last-of-type { border-bottom: 0; }
+.rem-toggle { flex: 1; display: flex; align-items: flex-start; gap: 10px; min-width: 0; cursor: pointer; }
+.rem-toggle input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--primary); flex: none; }
+.rem-toggle b { display: block; font-size: 14px; }
+.rem-toggle small { display: block; font-size: 11.5px; color: var(--muted); }
+.rem-row input[type="time"] { width: 96px; flex: none; padding: 7px 8px; }
+.rem-row select { width: 70px; flex: none; padding: 7px 6px; }
+
+/* coach */
+.coach-prompts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.coach-prompts .chip { text-align: left; }
+.chat { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.bubble { max-width: 88%; padding: 10px 14px; border-radius: 18px; font-size: 14.5px; line-height: 1.5; }
+.bubble p { margin: 4px 0; }
+.bubble ul { margin: 4px 0; padding-left: 18px; }
+.bubble.user { align-self: flex-end; background: linear-gradient(180deg, #f2d675, #d4af37); color: var(--on-primary); border-bottom-right-radius: 6px; }
+.bubble.assistant { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+.bubble.typing { display: flex; gap: 5px; padding: 14px 16px; }
+.bubble.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); animation: typing 1.2s infinite ease-in-out; }
+.bubble.typing span:nth-child(2) { animation-delay: .2s; }
+.bubble.typing span:nth-child(3) { animation-delay: .4s; }
+@keyframes typing { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+.chat-input { position: sticky; bottom: calc(70px + env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: flex-end; background: var(--bg); padding: 8px 0; }
+.chat-input textarea { flex: 1; resize: none; max-height: 120px; border-radius: 16px; }
+.chat-input .btn { border-radius: 50%; width: 46px; height: 46px; padding: 0; flex: none; }
+.coach-foot { align-items: flex-start; }
